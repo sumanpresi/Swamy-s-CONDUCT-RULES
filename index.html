@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCS Conduct Rules - Interactive Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --primary-dark: #132a45;
+            --accent: #c7956d;
+            --accent-light: #e8d4bd;
+            --bg: #fafaf8;
+            --surface: #ffffff;
+            --text: #2c2c2c;
+            --text-light: #666;
+            --border: #ddd;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --success: #2d6a4f;
+            --warning: #d97706;
+            --danger: #b91c1c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #f5f3ef 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(199, 149, 109, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Search Box */
+        .search-container {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Work Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(30, 58, 95, 0.1);
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: var(--surface);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px var(--shadow);
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Content Sections */
+        .content-area {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-area.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px var(--shadow);
+            border-left: 4px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 6px 20px var(--shadow);
+            transform: translateX(4px);
+        }
+
+        .card-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-number {
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .card-content {
+            color: var(--text);
+        }
+
+        .expandable-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .expand-toggle {
+            background: var(--accent-light);
+            color: var(--primary);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .expand-toggle:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .expanded-content {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 8px;
+        }
+
+        .expanded-content.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 1000px;
+            }
+        }
+
+        /* Lists */
+        .rule-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rule-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .rule-list li:last-child {
+            border-bottom: none;
+        }
+
+        .rule-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--accent-light);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tag.important {
+            background: var(--danger);
+            color: white;
+        }
+
+        .tag.permission {
+            background: var(--success);
+            color: white;
+        }
+
+        .tag.warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Stats Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .stat-number {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Grid Layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Quick Reference Table */
+        .quick-ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .quick-ref-table th,
+        .quick-ref-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .quick-ref-table th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .quick-ref-table tr:hover {
+            background: var(--bg);
+        }
+
+        /* Highlight */
+        .highlight {
+            background: linear-gradient(120deg, var(--accent-light) 0%, var(--accent-light) 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 85%;
+            padding: 0 0.25rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>CCS Conduct Rules</h1>
+                <p class="subtitle">Central Civil Services - Interactive Guide for Government Employees</p>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" class="search-box" id="searchBox" placeholder="Search conduct rules, permissions, or penalties...">
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">37</div>
+                <div class="stat-label">Do's & Don'ts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">19</div>
+                <div class="stat-label">Activities Requiring Permission</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">11</div>
+                <div class="stat-label">Activities Not Requiring Permission</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">9</div>
+                <div class="stat-label">Penalties for Misconduct</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="dos-donts">Do's & Don'ts</div>
+            <div class="tab" data-tab="permissions">Activities Requiring Permission</div>
+            <div class="tab" data-tab="no-permissions">No Permission Needed</div>
+            <div class="tab" data-tab="misconduct">Misconduct & Penalties</div>
+            <div class="tab" data-tab="gifts">Gifts & Transactions</div>
+            <div class="tab" data-tab="discipline">Disciplinary Proceedings</div>
+            <div class="tab" data-tab="politics">Politics & Strikes</div>
+        </div>
+
+        <!-- DO'S AND DON'TS -->
+        <div class="content-area active" id="dos-donts">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="card-number">✓</span>
+                    Do's - What You Should Do
+                </h2>
+                <div class="card-content">
+                    <ul class="rule-list">
+                        <li><strong>Maintain absolute integrity</strong> at all times</li>
+                        <li><strong>Maintain absolute devotion to duty</strong> at all times</li>
+                        <li><strong>Maintain independence and impartiality</strong> in discharge of duties (for responsible posts)</li>
+                        <li><strong>Maintain responsible and decent standard</strong> of conduct in private life</li>
+                        <li><strong>Render prompt and courteous service</strong> to the public</li>
+                        <li><strong>Observe proper decorum</strong> during lunch break</li>
+                        <li><strong>Report arrest or conviction</strong> to superiors and circumstances connected therewith</li>
+                        <li><strong>Keep away from demonstrations</strong> organized by political parties near Government offices</li>
+                        <li><strong>Maintain political neutrality</strong></li>
+                        <li><strong>Manage private affairs</strong> to avoid habitual indebtedness or insolvency</li>
+                        <li><strong>Report legal proceedings</strong> for debt recovery or insolvency to Competent Authority</li>
+                        <li><strong>Act in accordance</strong> with Government policies</li>
+                        <li><strong>Observe courtesy and consideration</strong> to Members of Parliament and State Legislatures</li>
+                        <li><strong>Communicate information</strong> in accordance with Right to Information Act, 2005</li>
+                        <li><strong>Commit to supremacy</strong> of Constitution and democratic values</li>
+                        <li><strong>Defend and uphold</strong> sovereignty and integrity of India, security of State, public order, decency and morality</li>
+                        <li><strong>Maintain high ethical standards</strong> and honesty</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="card-number">✗</span>
+                    Don'ts - What You Should NOT Do
+                </h2>
+                <div class="card-content">
+                    <ul class="rule-list">
+                        <li><strong>Do not make joint representations</strong> in matters of common interest</li>
+                        <li><strong>Do not indulge in acts unbecoming</strong> of a Government servant</li>
+                        <li><strong>Do not be discourteous, dishonest and partial</strong></li>
+                        <li><strong>Do not adopt dilatory tactics</strong> in dealings with the public</li>
+                        <li><strong>Do not convey oral instructions</strong> to subordinates (confirm in writing if done for unavoidable reasons)</li>
+                        <li><strong>Do not practise untouchability</strong></li>
+                        <li><strong>Do not associate with banned organizations</strong></li>
+                        <li><strong>Do not join associations or demonstrations</strong> prejudicial to sovereignty and integrity of India</li>
+                        <li><strong>Do not give expression to views</strong> on Indian or foreign affairs while visiting foreign countries</li>
+                        <li><strong>Do not engage in unauthorized communication</strong> of official documents or classified information</li>
+                        <li><strong>Do not join or support illegal strikes</strong></li>
+                        <li><strong>Do not enter into correspondence</strong> with Foreign Embassies or Missions</li>
+                        <li><strong>Do not accept lavish or frequent hospitality</strong> from individuals/firms with official dealings</li>
+                        <li><strong>Do not accept offers of passage</strong> to foreign countries or hospitality from foreign firms</li>
+                        <li><strong>Do not accept invitations for free flights</strong> from Air India, Indian Airlines Corporation or Foreign Airliners</li>
+                        <li><strong>Do not give or take or abet</strong> giving/taking of dowry</li>
+                        <li><strong>Do not demand any dowry</strong> from parents or guardians of bride or bridegroom</li>
+                        <li><strong>Do not accept gifts from foreign firms</strong> having official dealings</li>
+                        <li><strong>Do not engage in Life Insurance Agency</strong>, Commission Agency or Advertising Agency owned/managed by family members</li>
+                        <li><strong>Do not lend/borrow money</strong> or have pecuniary obligations with persons with official dealings</li>
+                        <li><strong>Do not approach subordinates</strong> for standing surety for loans from private sources</li>
+                        <li><strong>Do not undertake private consultancy work</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIVITIES REQUIRING PERMISSION -->
+        <div class="content-area" id="permissions">
+            <div class="card">
+                <h2 class="card-title">Activities Requiring Prior Permission/Sanction</h2>
+                <div class="card-content">
+                    <p style="margin-bottom: 1rem;">The following activities require <span class="highlight">prior permission</span> from the prescribed authority:</p>
+                    
+                    <table class="quick-ref-table">
+                        <thead>
+                            <tr>
+                                <th>Activity</th>
+                                <th>Reference</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Join educational institution or course for University degree</td>
+                                <td>GID (4), Rule 3</td>
+                            </tr>
+                            <tr>
+                                <td>Join Civil Defence Service</td>
+                                <td>GID (7), Rule 3</td>
+                            </tr>
+                            <tr>
+                                <td>Enrol as member of St. John Ambulance Brigade</td>
+                                <td>GID (8), Rule 3</td>
+                            </tr>
+                            <tr>
+                                <td>Join Territorial Army</td>
+                                <td>GID (10), Rule 3</td>
+                            </tr>
+                            <tr>
+                                <td>Join Home Guards Organization</td>
+                                <td>GID (9), Rule 3</td>
+                            </tr>
+                            <tr>
+                                <td>Join foreign language classes by Indo-Foreign Cultural Organization</td>
+                                <td>GID (14), Rule 3</td>
+                            </tr>
+                            <tr>
+                                <td>Own or conduct newspaper/periodical publication/electronic media</td>
+                                <td>Rule 8 (1)</td>
+                            </tr>
+                            <tr>
+                                <td>Give evidence in any enquiry</td>
+                                <td>Rule 10 (with exceptions)</td>
+                            </tr>
+                            <tr>
+                                <td>Ask for or accept contributions/raise funds</td>
+                                <td>Rule 12</td>
+                            </tr>
+                            <tr>
+                                <td>Accept gifts from relatives/friends exceeding prescribed limits</td>
+                                <td>Rule 13 (2), (3) & (4)</td>
+                            </tr>
+                            <tr>
+                                <td>Accept membership of Book Clubs run by Foreign Agencies</td>
+                                <td>GID (8), Rule 13</td>
+                            </tr>
+                            <tr>
+                                <td>Receive complimentary/valedictory address or entertainment</td>
+                                <td>Rule 14</td>
+                            </tr>
+                            <tr>
+                                <td>Accept International awards</td>
+                                <td>GID (3), Rule 14</td>
+                            </tr>
+                            <tr>
+                                <td>Engage in trade or business, hold elective office (2 terms/5 years)</td>
+                                <td>GID (19) and Rule 15 (1)</td>
+                            </tr>
+                            <tr>
+                                <td>Accept fee for work done for any private/public body/person</td>
+                                <td>Rule 15 (4)</td>
+                            </tr>
+                            <tr>
+                                <td>Part-time lectureship in educational institution</td>
+                                <td>GID (2), Rule 15</td>
+                            </tr>
+                            <tr>
+                                <td>Enrol as Advocate with Bar Association (while in service)</td>
+                                <td>GID (12), Rule 15</td>
+                            </tr>
+                            <tr>
+                                <td>Accept remuneration for services to co-operative societies</td>
+                                <td>GID (4), Rule 15</td>
+                            </tr>
+                            <tr>
+                                <td>Undertake medical practice during spare time (charitable basis)</td>
+                                <td>GIDs (9), (9-A) and (13), Rule 15</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <button class="expand-toggle" onclick="toggleExpand('permission-details')">View Time Limits ↓</button>
+                    <div class="expanded-content" id="permission-details">
+                        <h4 style="margin-bottom: 1rem; color: var(--primary);">Time Limits for Permission</h4>
+                        <p>If permission is not refused within the specified time, it may be assumed granted:</p>
+                        <ul class="rule-list">
+                            <li>Items 22, 23: <strong>30 days</strong></li>
+                            <li>Item 24: <strong>60 days</strong></li>
+                            <li>Item 25: <strong>3 months</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Special Permission Requirements</h2>
+                <div class="card-content">
+                    <h4>Property Transactions:</h4>
+                    <ul class="rule-list">
+                        <li>Acquire/dispose immovable property (lease, mortgage, purchase, sale, gift) - intimation to prescribed authority required</li>
+                        <li>Transactions with persons having official dealings require <strong>prior sanction</strong></li>
+                        <li>Repairs/minor construction exceeding estimate of two months' Basic Pay requires permission</li>
+                        <li>Construction of house (>₹10,000) amounts to acquisition of immovable property</li>
+                    </ul>
+
+                    <h4 style="margin-top: 1.5rem;">Commercial Activities:</h4>
+                    <ul class="rule-list">
+                        <li>Enter into negotiations with private firms to secure commercial employment while in service</li>
+                        <li>Hold elective office in co-operative Societies and contest in elections</li>
+                    </ul>
+
+                    <h4 style="margin-top: 1.5rem;">Foreign Transactions:</h4>
+                    <ul class="rule-list">
+                        <li>Acquire/dispose immovable property situated outside India</li>
+                        <li>Enter into transactions with foreigners, foreign Government/organization/concern</li>
+                        <li>Stay with Foreign Diplomats and foreign nationals abroad</li>
+                        <li>Be members or participate in Indo-Foreign Cultural Organizations</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- NO PERMISSION NEEDED -->
+        <div class="content-area" id="no-permissions">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="card-number">✓</span>
+                    Activities NOT Requiring Permission
+                </h2>
+                <div class="card-content">
+                    <p style="margin-bottom: 1rem;">The following activities <span class="highlight">do not require</span> prior permission:</p>
+                    
+                    <ul class="rule-list">
+                        <li><strong>Seek redress in Courts of Law</strong> or Central Administrative Tribunals for employment or service grievances (GID (11), Rule 3)</li>
+                        <li><strong>Participate in 'Shramdhan'</strong> organized by Government Departments or Bharat Sewak Samaj (GID (6), Rule 3)</li>
+                        <li><strong>Become members</strong> of Samyuktha Sadhachar Samithi (GID (13), Rule 5)</li>
+                        <li><strong>Publish a book</strong> in bona fide discharge of duties (Rule 8 (2))</li>
+                        <li><strong>Submit Memoranda</strong> before Pay Commissions by individual Government servants in individual capacity (GIDs (3) and (4), Rule 10)</li>
+                        <li><strong>Participate in Flag Day Collections</strong> on voluntary basis (GID (3), Rule 12)</li>
+                        <li><strong>Participate in fund raising efforts</strong> of "National Foundation for Communal Harmony" (GID (6), Rule 12)</li>
+                        <li><strong>Undertake honorary work</strong> of social or charitable nature (Rule 15 (2))</li>
+                        <li><strong>Undertake occasional work</strong> of literary, artistic or scientific character (Rule 15 (2))</li>
+                        <li><strong>Participate in sports activities</strong> as an amateur (Rule 15 (2))</li>
+                        <li><strong>Take part in registration, promotion or management</strong> of literary, scientific or charitable society/club (not holding elective office) (Rule 15 (2))</li>
+                    </ul>
+
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: var(--accent-light); border-radius: 8px;">
+                        <strong>Note:</strong> Group 'A' and 'B' officers who were immediately before retirement are exempted from seeking permission for commercial employment before expiry of one year from retirement date (CCS (Pension) Rules, Rule 9).
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MISCONDUCT & PENALTIES -->
+        <div class="content-area" id="misconduct">
+            <div class="card">
+                <h2 class="card-title">Acts Constituting Misconduct</h2>
+                <div class="card-content">
+                    <p style="margin-bottom: 1rem;">The following acts/conduct amount to <span class="highlight">misconduct</span>:</p>
+                    
+                    <ol style="list-style: decimal; padding-left: 2rem;">
+                        <li style="margin-bottom: 0.75rem;">Prejudicial or likely to be prejudicial to the interests or reputation of the master</li>
+                        <li style="margin-bottom: 0.75rem;">Inconsistent or incompatible with due or peaceful discharge of duty</li>
+                        <li style="margin-bottom: 0.75rem;">Makes it unsafe for the employer to retain in service</li>
+                        <li style="margin-bottom: 0.75rem;">Grossly immoral that all reasonable men will say employee cannot be trusted</li>
+                        <li style="margin-bottom: 0.75rem;">Master cannot rely on faithfulness of employee</li>
+                        <li style="margin-bottom: 0.75rem;">Opens before employee temptations for not discharging duties properly</li>
+                        <li style="margin-bottom: 0.75rem;">Abusive or disturbs peace at place of employment</li>
+                        <li style="margin-bottom: 0.75rem;">Insulting and insubordinate to such degree as to be incompatible with continuance of relation</li>
+                        <li style="margin-bottom: 0.75rem;">Habitually negligent in respect of duties</li>
+                        <li style="margin-bottom: 0.75rem;">Neglect, though isolated, tends to cause serious consequences</li>
+                        <li style="margin-bottom: 0.75rem;">Wilful insubordination or disobedience, whether alone or in combination</li>
+                        <li style="margin-bottom: 0.75rem;">Infidelity, unfaithfulness, dishonesty, untrustworthiness, theft and fraud, or dishonesty in connection with employer's business or property</li>
+                        <li style="margin-bottom: 0.75rem;">Strike, picketing, gherao, striking work or inciting others to strike</li>
+                        <li style="margin-bottom: 0.75rem;">Gross moral misconduct, acts subversive of discipline, riotous or disorderly behaviour during working hours</li>
+                        <li style="margin-bottom: 0.75rem;">Riotous and disorderly behaviour during and after office hours or in office premises</li>
+                        <li style="margin-bottom: 0.75rem;">Habitual late attendance</li>
+                        <li style="margin-bottom: 0.75rem;">Negligence or neglect of work or duty amounting to misconduct</li>
+                        <li style="margin-bottom: 0.75rem;">Habitual absence without permission and overstaying leave</li>
+                        <li style="margin-bottom: 0.75rem;">Conviction by a Criminal Court</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Penalties for Misconduct</h2>
+                <div class="card-content">
+                    <h4>Minor Penalties:</h4>
+                    <ul class="rule-list">
+                        <li><span class="tag">Censure</span></li>
+                        <li><span class="tag">Withholding of promotions</span></li>
+                        <li><span class="tag">Recovery from pay</span> of whole/part of pecuniary loss caused by negligence or breach</li>
+                        <li><span class="tag">Reduction to lower stage</span> in time-scale of pay by one stage for ≤3 years, without cumulative effect and not adversely affecting pension</li>
+                        <li><span class="tag">Withholding of future increments</span> of pay</li>
+                    </ul>
+
+                    <h4 style="margin-top: 1.5rem;">Major Penalties:</h4>
+                    <ul class="rule-list">
+                        <li><span class="tag important">Reduction to lower stage</span> in time-scale of pay other than (iii-a)</li>
+                        <li><span class="tag important">Reduction to lower time-scale</span> of pay, grade, post or service for specified period</li>
+                        <li><span class="tag important">Compulsory retirement</span></li>
+                        <li><span class="tag important">Removal from service</span></li>
+                        <li><span class="tag important">Dismissal from service</span></li>
+                    </ul>
+
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: #fff3cd; border-left: 4px solid var(--warning); border-radius: 4px;">
+                        <strong>Important:</strong> Warning, letters of caution, reprimands or advisories do NOT amount to penalty and will NOT constitute a bar for consideration for promotion.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Unauthorized Absence - Break in Service</h2>
+                <div class="card-content">
+                    <p><strong>Wilful absence</strong> not covered by leave grant constitutes <span class="highlight">break in service</span> and requires condonation by the Appointing Authority.</p>
+                    
+                    <div style="margin-top: 1rem; padding: 1rem; background: var(--bg); border-radius: 8px;">
+                        <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Consequences:</h4>
+                        <ul class="rule-list">
+                            <li>Unauthorized absence after leave will be debited against half pay leave account (treated as extraordinary leave)</li>
+                            <li>Employee will NOT be entitled to any leave salary</li>
+                            <li>All cases render Government servant liable to disciplinary action</li>
+                            <li>Deemed to cause interruption/break in service with attendant disabilities</li>
+                        </ul>
+                    </div>
+
+                    <button class="expand-toggle" onclick="toggleExpand('strike-details')">Learn About Strikes ↓</button>
+                    <div class="expanded-content" id="strike-details">
+                        <h4 style="margin-bottom: 1rem; color: var(--primary);">Strike Definition:</h4>
+                        <p>"Strike" includes general, token, sympathetic, go-slow, sit-down, pen-down, stay-in, mass abstention from work without permission (wrongly described as "mass casual leave"), or similar strike and participation in bandh or similar activities.</p>
+                        <p style="margin-top: 1rem;"><strong>Order on break in service</strong> is to be invoked under FR 17-A after issuing notice and hearing representation, if any.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GIFTS & TRANSACTIONS -->
+        <div class="content-area" id="gifts">
+            <div class="card">
+                <h2 class="card-title">Acceptance of Gifts - General Order</h2>
+                <div class="card-content">
+                    <p style="margin-bottom: 1rem;">Government servants should <strong>NOT accept or permit any member of family or person acting on behalf</strong> to accept any gift except in certain cases.</p>
+                    
+                    <h4>Exception - When Report Necessary:</h4>
+                    <table class="quick-ref-table">
+                        <thead>
+                            <tr>
+                                <th>Cadre</th>
+                                <th>Value Limit (from relatives/friends with no official dealings)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Group 'A'</td>
+                                <td>₹ 25,000</td>
+                            </tr>
+                            <tr>
+                                <td>Group 'B'</td>
+                                <td>₹ 15,000</td>
+                            </tr>
+                            <tr>
+                                <td>Group 'C'</td>
+                                <td>₹ 7,500</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: #fee; border-left: 4px solid var(--danger); border-radius: 4px;">
+                        <strong>Critical Rule:</strong> If value exceeds ₹5,000 (Group 'A'/'B') or ₹2,000 (Group 'C'), gift should NOT be accepted except with sanction of Government.
+                    </div>
+
+                    <button class="expand-toggle" onclick="toggleExpand('gift-details')">View More Gift Rules ↓</button>
+                    <div class="expanded-content" id="gift-details">
+                        <h4 style="margin-bottom: 1rem; color: var(--primary);">Special Gift Rules:</h4>
+                        <ul class="rule-list">
+                            <li><strong>From foreign dignitaries:</strong> Gifts may be received and retained in accordance with Foreign Contribution (Acceptance or Retention of Gifts or Presentation) Rules, 2012</li>
+                            <li><strong>From foreign firms:</strong> Should not accept any gift from foreign firm contracting with Government or with which they had/have/likely to have official dealing</li>
+                            <li><strong>Gift includes:</strong> Free transport, boarding, lodging, or other service or pecuniary advantage provided by person other than near relative or personal friend having no official dealings</li>
+                            <li><strong>From Private Trusts:</strong> Should not accept any awards of monetary benefits instituted by Private Trusts/Foundations</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Property Transactions</h2>
+                <div class="card-content">
+                    <h4>1. Transactions by Government Servant Out of Own Funds:</h4>
+                    <p style="margin-bottom: 1rem;"><strong>Immovables:</strong> When Government servant acquires or disposes of immovable property (by lease, mortgage, purchase, sale, gift or otherwise), intimation should be given to prescribed authority.</p>
+
+                    <h4 style="margin-top: 1.5rem;">2. Transactions of Family Members:</h4>
+                    <p style="margin-bottom: 1rem;">Transactions entered into by family members out of their own funds (including stridhan, gifts, inheritance, etc.) in their own names need not be reported (such transactions do not attract Conduct Rules).</p>
+
+                    <h4 style="margin-top: 1.5rem;">3. Annual Property Returns (by 31st January):</h4>
+                    <p>All Government servants belonging to Group 'A', 'B', 'C' and erstwhile Group 'D' Officers must submit annual return giving full particulars of immovable property inherited/owned/acquired/held by them by lease or mortgage in their own name, or in family member's name, or in any other person's name.</p>
+
+                    <div style="margin-top: 1rem; padding: 1rem; background: #fff3cd; border-left: 4px solid var(--warning); border-radius: 4px;">
+                        <strong>Warning:</strong> If officers fail to submit return by 31st January, vigilance clearance should be denied and they should not be considered for empanelment for senior level posts in Government.
+                    </div>
+
+                    <button class="expand-toggle" onclick="toggleExpand('transaction-details')">View Movable Property Rules ↓</button>
+                    <div class="expanded-content" id="transaction-details">
+                        <h4 style="margin-bottom: 1rem; color: var(--primary);">Movable Property Includes:</h4>
+                        <ul class="rule-list">
+                            <li>Jewellery</li>
+                            <li>Insurance Policies (annual premia exceeding two months basic pay)</li>
+                            <li>Shares, Securities and Debentures</li>
+                            <li>Loans advanced or taken by employees, whether secured or not</li>
+                            <li>Motor cars, motor cycles, horses and other means of conveyance</li>
+                            <li>Radios, television sets, radiograms and refrigerators</li>
+                        </ul>
+                        <p style="margin-top: 1rem;"><strong>Note:</strong> If total transactions in shares, securities, debentures, mutual funds exceeds six months' Basic Pay during calendar year, intimation to be sent to prescribed authority.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Dowry Prohibition</h2>
+                <div class="card-content">
+                    <p><strong>A Government servant shall NOT:</strong></p>
+                    <ul class="rule-list">
+                        <li>Give or take or abet the giving/taking of dowry</li>
+                        <li>Demand any dowry directly or indirectly from the parent or guardian of a bride/bridegroom</li>
+                    </ul>
+
+                    <h4 style="margin-top: 1.5rem;">"Dowry" Defined:</h4>
+                    <p>Any property or valuable security given or agreed to be given directly or indirectly by one party to marriage to the other party or by parents of either party or by any other person to either party to the marriage or to any other person at or before or any time after the marriage in connection with the marriage.</p>
+
+                    <div style="margin-top: 1rem; padding: 1rem; background: var(--bg); border-radius: 8px;">
+                        <p><strong>Note:</strong> It does NOT include dower or mahar under Muslim personal law.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Wedding Gifts:</strong> Voluntary gifts given at time of marriage are permissible, but a signed list should be maintained. Presents should be of customary nature and their value should be commensurate with financial status of giver.</p>
+                    </div>
+
+                    <h4 style="margin-top: 1.5rem;">Consequences of Violation:</h4>
+                    <p>Any violation constitutes <span class="tag important">good and sufficient reason</span> for instituting disciplinary proceedings, in addition to legal action under Dowry Prohibition Act, 1961.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DISCIPLINARY PROCEEDINGS -->
+        <div class="content-area" id="discipline">
+            <div class="card">
+                <h2 class="card-title">Disciplinary Proceedings Overview</h2>
+                <div class="card-content">
+                    <p>The procedure for disciplinary cases is laid down in <strong>CCS (CCA) Rules</strong>.</p>
+
+                    <h4 style="margin-top: 1rem;">Penalties:</h4>
+                    <div class="grid-2">
+                        <div>
+                            <h5 style="color: var(--primary); margin-bottom: 0.5rem;">Minor Penalties:</h5>
+                            <ul class="rule-list">
+                                <li>Censure</li>
+                                <li>Withholding of promotions</li>
+                                <li>Recovery from pay</li>
+                                <li>Reduction to lower stage (≤3 years)</li>
+                                <li>Withholding of future increments</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 style="color: var(--danger); margin-bottom: 0.5rem;">Major Penalties:</h5>
+                            <ul class="rule-list">
+                                <li>Reduction to lower stage (other)</li>
+                                <li>Reduction to lower time-scale/grade/post/service</li>
+                                <li>Compulsory retirement</li>
+                                <li>Removal from service</li>
+                                <li>Dismissal from service</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-top: 1.5rem;">Inquiry Mandatory For:</h4>
+                    <ul class="rule-list">
+                        <li>Imposing any major penalties (except charges not accepted)</li>
+                        <li>Minor penalty proceedings with representation, if proposed to:
+                            <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                                <li>Withhold increment for period exceeding 3 years; or</li>
+                                <li>Withhold increment with cumulative effect; or</li>
+                                <li>Withhold increment likely to affect adversely pension admissible</li>
+                            </ul>
+                        </li>
+                        <li>When Disciplinary Authority decides inquiry should be held even for minor penalties</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Procedure - Major Penalties</h2>
+                <div class="card-content">
+                    <ol style="list-style: decimal; padding-left: 2rem;">
+                        <li style="margin-bottom: 1rem;"><strong>Charge-sheet served:</strong> Together with statement of imputations and list of documents/witnesses. DA approves charge-sheet.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Written statement of defence:</strong> Government servant submits within 15 days (extendable by 15 days, max 45 days total).</li>
+                        <li style="margin-bottom: 1rem;"><strong>Inquiry mandatory:</strong> Conducted by Disciplinary Authority or Inquiry Officer. Presenting Officer appointed to present charges.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Delinquent's rights:</strong>
+                            <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                                <li>Inspect documents in annexure</li>
+                                <li>Engage serving/retired Government servant to assist</li>
+                                <li>Engage legal practitioner (in some cases with DA permission)</li>
+                            </ul>
+                        </li>
+                        <li style="margin-bottom: 1rem;"><strong>If guilty plea:</strong> Inquiry Officer records finding of guilt on those articles only and holds inquiry on remaining.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Government side presents evidence</strong> first, then delinquent official.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Witnesses examined:</strong> Cross-examination and re-examination allowed.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Defendant may examine himself</strong> as witness; if not done, Inquiry Officer may question him.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Defence evidence</strong> taken (oral or written, recorded and signed).</li>
+                        <li style="margin-bottom: 1rem;"><strong>Written briefs:</strong> Presenting Officer's brief first, defendant's reply obtained.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Proceedings recorded in writing</strong>, every page signed by witness, defendant and Inquiry Officer.</li>
+                        <li style="margin-bottom: 1rem;"><strong>If delinquent doesn't attend:</strong> Ex parte inquiry may be conducted.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Inquiry Officer submits report</strong> with findings on each article.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Report to be submitted</strong> within 6 months (extendable by 6 months with reasons).</li>
+                        <li style="margin-bottom: 1rem;"><strong>Disciplinary Authority</strong> may accept/disagree (recording reasons) or make final order.</li>
+                        <li style="margin-bottom: 1rem;"><strong>If competent to award minor penalties only</strong> and major penalty proposed: send entire records to Competent Disciplinary Authority.</li>
+                        <li style="margin-bottom: 1rem;"><strong>DA forwards report copy</strong> with tentative reasons for disagreement to Government servant (15 days to respond).</li>
+                        <li style="margin-bottom: 1rem;"><strong>Representation considered</strong> before passing final orders.</li>
+                        <li style="margin-bottom: 1rem;"><strong>Along with final orders,</strong> Government servant supplied with:
+                            <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                                <li>Copy of findings on each article of charge</li>
+                                <li>Copy of UPSC advice, if any</li>
+                                <li>Brief statement of reasons for non-acceptance (if advice not accepted)</li>
+                            </ul>
+                        </li>
+                        <li style="margin-bottom: 1rem;"><strong>DA takes final decision</strong> on enquiry report within 3 months.</li>
+                        <li style="margin-bottom: 1rem;"><strong>All major penalty proceedings</strong> completed and final orders passed within 18 months from delivery of charge-sheet.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Suspension and Subsistence Allowance</h2>
+                <div class="card-content">
+                    <p><strong>Suspension:</strong> Temporary withdrawal of duties from Government servant, pending inquiry into conduct, with simultaneous reduction in pay and withdrawal of some rights/privileges.</p>
+
+                    <h4 style="margin-top: 1rem;">When Resorted To:</h4>
+                    <ul class="rule-list">
+                        <li>Where disciplinary proceeding contemplated or pending</li>
+                        <li>Where engaged in activities prejudicial to security of State</li>
+                        <li>Where case against him in respect of criminal offence under investigation, inquiry or trial</li>
+                    </ul>
+
+                    <h4 style="margin-top: 1.5rem;">Deemed Suspension:</h4>
+                    <p>Government servant deemed suspended if:</p>
+                    <ul class="rule-list">
+                        <li>Detained in custody (on criminal charge) for period exceeding 48 hours</li>
+                        <li>Convicted and sentenced to imprisonment exceeding 48 hours (not forthwith dismissed/removed)</li>
+                        <li>Penalty of dismissal/removal/compulsory retirement set aside and case remitted for further inquiry</li>
+                    </ul>
+
+                    <h4 style="margin-top: 1.5rem;">Subsistence Allowance:</h4>
+                    <p>Government servant under suspension not paid any pay but allowed <strong>Subsistence Allowance</strong> at amount equivalent to leave salary which would have been drawn if on half average pay or half pay + dearness allowance, if admissible.</p>
+
+                    <div style="margin-top: 1rem; padding: 1rem; background: var(--accent-light); border-radius: 8px;">
+                        <p><strong>Review:</strong> May be reviewed after 3 months and increased up to 50% of allowance during first 3 months or reduced by up to 50% during first 3 months.</p>
+                    </div>
+
+                    <button class="expand-toggle" onclick="toggleExpand('suspension-limits')">View Suspension Time Limits ↓</button>
+                    <div class="expanded-content" id="suspension-limits">
+                        <h4 style="margin-bottom: 1rem; color: var(--primary);">Maximum Period of Suspension:</h4>
+                        <ul class="rule-list">
+                            <li><strong>270 days</strong> from date of order of suspension, if disciplinary proceeding contemplated or pending</li>
+                            <li><strong>2 years</strong> from date of order, if Government servant engaged in activities prejudicial to security of State or where case against him in respect of criminal offence under investigation, inquiry or trial</li>
+                            <li><strong>2 years</strong> from date Government servant detained in custody released or date on which fact of release intimated to appointing authority (whichever later), in case of deemed suspension</li>
+                        </ul>
+                        <p style="margin-top: 1rem;"><strong>Important:</strong> Suspension cannot be continued for long. Disciplinary Authorities must finalize proceedings within stipulated time to avoid unnecessarily paying subsistence allowance without extracting work.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POLITICS & STRIKES -->
+        <div class="content-area" id="politics">
+            <div class="card">
+                <h2 class="card-title">Government Servants and Politics</h2>
+                <div class="card-content">
+                    <h4>Activities Considered Objectionable:</h4>
+                    <ol style="list-style: decimal; padding-left: 2rem;">
+                        <li style="margin-bottom: 0.75rem;">To be member of any political party or organization taking part in politics</li>
+                        <li style="margin-bottom: 0.75rem;">To be member or otherwise associated with or having connection with any banned organization and other extremist left parties</li>
+                        <li style="margin-bottom: 0.75rem;">Taking part in, subscribing in aid of, or assisting in any way, any political movement in India relating to Indian affairs</li>
+                        <li style="margin-bottom: 0.75rem;">Attending meetings organized by political parties not in nature of public meeting and held contrary to prohibitory order or without permission</li>
+                        <li style="margin-bottom: 0.75rem;">Taking active part in holding rallies in support of any political party by arranging for crowds and arranging transport for bringing crowds</li>
+                        <li style="margin-bottom: 0.75rem;">Getting mixed up with demonstrations organized by political parties held in or passing through vicinity of Government office</li>
+                        <li style="margin-bottom: 0.75rem;">Speaking at or taking active or prominent part in organizing or conducting meetings of any political party</li>
+                        <li style="margin-bottom: 0.75rem;">Proposing or seconding nomination of candidate at election</li>
+                        <li style="margin-bottom: 0.75rem;">Canvassing or otherwise interfering with or using influence in connection with or taking part in election to any legislature or local body</li>
+                        <li style="margin-bottom: 0.75rem;">Acting as election agent, polling agent or counting agent of candidate at election</li>
+                        <li style="margin-bottom: 0.75rem;">Displaying on person, vehicle or residence any electoral symbol in connection with an election</li>
+                        <li style="margin-bottom: 0.75rem;">Government servant should endeavour to prevent family members from taking part in subversive activities. If unable, should report to Government.</li>
+                        <li style="margin-bottom: 0.75rem;">Associating with and participating in activities of Dharma Parcharak Sanstha and Door Darshi Party</li>
+                        <li style="margin-bottom: 0.75rem;">Should not bring or attempt to bring political or other outside influence to bear upon superior authority in respect of matters pertaining to service under Government</li>
+                    </ol>
+
+                    <h4 style="margin-top: 1.5rem;">Activities Which Are Permitted:</h4>
+                    <ol style="list-style: decimal; padding-left: 2rem;">
+                        <li style="margin-bottom: 0.75rem;">In due performance of duty, making normal arrangements during election tours of Ministers to enable them to carry out responsibilities as Ministers</li>
+                        <li style="margin-bottom: 0.75rem;">Exercising right to vote in election. Should not give any indication of manner in which he proposes to vote or has voted</li>
+                        <li style="margin-bottom: 0.75rem;">Participating with due permission in activities of non-official and non-political organizations not interfering with due discharge of official duties</li>
+                        <li style="margin-bottom: 0.75rem;">Occasional attendance in political meetings</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Sexual Harassment of Working Women</h2>
+                <div class="card-content">
+                    <h4>Sexual Harassment Defined:</h4>
+                    <p>Unwelcome sexually determined behaviour, whether directly or by implication, such as:</p>
+                    <ul class="rule-list">
+                        <li>Physical contact and advances</li>
+                        <li>Demand or request for sexual favours</li>
+                        <li>Sexually coloured remarks</li>
+                        <li>Showing pornography</li>
+                        <li>Any other unwelcome physical, verbal or non-verbal conduct of sexual nature</li>
+                    </ul>
+
+                    <h4 style="margin-top: 1.5rem;">Circumstances Constituting Harassment:</h4>
+                    <ul class="rule-list">
+                        <li>Implied/explicit promise of preferential treatment in employment</li>
+                        <li>Implied/explicit threat of detrimental treatment in employment</li>
+                        <li>Implied/explicit threat about present or future employment status</li>
+                        <li>Interference with work or creating intimidating/offensive/hostile work environment</li>
+                        <li>Humiliating treatment likely to affect health or safety</li>
+                    </ul>
+
+                    <h4 style="margin-top: 1.5rem;">"Workplace" Includes:</h4>
+                    <ul class="rule-list">
+                        <li>Any department, organization, undertaking, establishment, enterprise, institution, office, branch or unit established, owned, controlled or wholly or substantially financed by Central Government</li>
+                        <li>Hospitals or nursing homes</li>
+                        <li>Sports institute, stadium, sports complex or competition or games venue</li>
+                        <li>Any place visited by employee arising out of or during course of employment including transportation provided by employer</li>
+                        <li>A dwelling place or a house</li>
+                    </ul>
+
+                    <button class="expand-toggle" onclick="toggleExpand('harassment-complaint')">View Complaint Mechanism ↓</button>
+                    <div class="expanded-content" id="harassment-complaint">
+                        <h4 style="margin-bottom: 1rem; color: var(--primary);">Complaint Mechanism:</h4>
+                        <ul class="rule-list">
+                            <li><strong>Appropriate complaint mechanism</strong> should be created in every organization for redress with time-bound treatment</li>
+                            <li><strong>Victims/witnesses should not be victimized</strong> or discriminated against while dealing with cases</li>
+                            <li><strong>Online complaint system "SHe-Box"</strong> launched - complaints sent directly to Internal Complaint Committee of Ministry/Department/PSU/AB concerned</li>
+                            <li><strong>Composition:</strong> Headed by woman, not less than half members should be women. Should involve third party (NGO/other body familiar with issue)</li>
+                            <li><strong>Request Transfer:</strong> Victims have option to seek transfer of perpetrator or their own transfer</li>
+                        </ul>
+
+                        <h4 style="margin-top: 1.5rem; color: var(--primary);">Inquiry Process:</h4>
+                        <ol style="list-style: decimal; padding-left: 2rem; margin-top: 0.5rem;">
+                            <li>Internal Complaints Committee set up at every workplace</li>
+                            <li>Committee has powers to recommend transfer or grant leave (up to 3 months, not deducted from leave account)</li>
+                            <li>Committee deemed to be Inquiring Authority appointed by Disciplinary Authority</li>
+                            <li>Aggrieved woman/complainant must make complaint within 3 months (may extend time-limit for good reasons)</li>
+                            <li>Preliminary enquiry/fact-finding/investigation conducted</li>
+                            <li>If prima facie case, formal inquiry held</li>
+                            <li>Inquiry completed within 1 month (not more than 90 days as per Act)</li>
+                        </ol>
+
+                        <div style="margin-top: 1rem; padding: 1rem; background: #fff3cd; border-left: 4px solid var(--warning); border-radius: 4px;">
+                            <strong>Special Leave:</strong> Aggrieved woman during inquiry on sexual harassment may be granted leave up to maximum of 90 days in addition to leave otherwise entitled. (Not deducted from leave account.)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Assistance in Legal Proceedings</h2>
+                <div class="card-content">
+                    <h4>1. Matters Unconnected with Official Duties:</h4>
+                    <p>Government will NOT give financial assistance in conduct of legal proceedings on matters not connected with official position or duties.</p>
+
+                    <h4 style="margin-top: 1.5rem;">2. Matters Connected with Official Duties:</h4>
+                    <p>Government assistance admissible in conduct of legal proceedings instituted against or by Government servant regarding matters connected with official position or duties, to following extent:</p>
+
+                    <div style="margin-top: 1rem;">
+                        <h5 style="color: var(--primary); margin-bottom: 0.5rem;">(i) Cases filed by Government against the Government servant:</h5>
+                        <p>No assistance admissible in such proceedings (civil or criminal). If proceedings conclude in employee's favour, reimbursement of whole or reasonable proportion of expenses considered by Government, if satisfied employee was subjected to strain without proper justification.</p>
+
+                        <h5 style="color: var(--primary); margin-top: 1rem; margin-bottom: 0.5rem;">(ii) Cases filed by private parties against the Government servant:</h5>
+                        <p>If considered in public interest that Government itself should arrange for conduct of proceedings, may do so on Government servant agreeing to it. Otherwise, reimbursement of reasonable cost incurred in conducting defence considered by Government, not merely if proceedings conclude in favour but on consideration how far Court has vindicated acts of Government servant. Interest-free advance equal to substantive pay for 3 months and advance from GPF admissible for defence.</p>
+
+                        <h5 style="color: var(--primary); margin-top: 1rem; margin-bottom: 0.5rem;">(iii) Cases filed by Government servant on being required to vindicate official conduct:</h5>
+                        <p>Interest-free advance sanctioned for the purpose. Extent of reimbursement decided considering to what extent Court has vindicated acts of Government servant in proceedings.</p>
+
+                        <h5 style="color: var(--primary); margin-top: 1rem; margin-bottom: 0.5rem;">(iv) Cases filed by Government servant to vindicate conduct requiring prior sanction:</h5>
+                        <p>In deserving cases, Government will sanction interest-free advance for conduct of proceedings, but no part of expenses reimbursed even if Government servant succeeds.</p>
+
+                        <h5 style="color: var(--primary); margin-top: 1rem; margin-bottom: 0.5rem;">(v) Civil suit where both Government servant and Government are impleaded:</h5>
+                        <p>Government servant for liability to damages for negligence in discharge of official duties of civil nature and Government for its vicarious liability. If defence substantially same for both, Government will arrange for employee's defence also.</p>
+
+                        <h5 style="color: var(--primary); margin-top: 1rem; margin-bottom: 0.5rem;">(vi) Cases filed against Government servant by another Government servant:</h5>
+                        <p>Same as (ii) above. Will not apply if employee is impleaded as co-respondent in suits against Government in regard to conditions of service, seniority, etc.</p>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: var(--accent-light); border-radius: 8px;">
+                        <strong>Time Limit:</strong> If permission sought for is not refused within 3 months, Government servant is free to assume that permission sought for has been granted.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Annual Return of Assets and Liabilities</h2>
+                <div class="card-content">
+                    <p><strong>Every public servant</strong> should furnish Annual Return of Assets and Liabilities in prescribed format <span class="highlight">on first appointment or as on 31st March of every year</span> in Forms I to IV.</p>
+
+                    <h4 style="margin-top: 1.5rem;">Form Details:</h4>
+                    <ul class="rule-list">
+                        <li><strong>Form No. I:</strong> Details of public servant, spouse and dependent children</li>
+                        <li><strong>Form No. II:</strong> Statement of movable property like Cash and Cash Balance, etc., valuing individually over two months' basic pay or ₹1 lakh</li>
+                        <li><strong>Form No. III:</strong> Statement of immovable property like Lands, House, Shops, Other Buildings, etc. held by public servant, spouse and dependent children</li>
+                        <li><strong>Form No. IV:</strong> Statement of Debts and other liabilities of Government servant, spouse and dependent children</li>
+                    </ul>
+
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg); border-radius: 8px;">
+                        <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Important Notes:</h4>
+                        <ul class="rule-list">
+                            <li>Details of deposits in foreign banks to be given separately</li>
+                            <li>Investments above ₹2 lakhs to be reported individually. Investments below ₹2 lakhs may be reported together</li>
+                            <li>Value indicated in first return not to be revised in subsequent returns as long as no new composite item acquired or existing items disposed of</li>
+                            <li>Individual items of loans not exceeding two months' basic pay or ₹1 lakh in other items should not be included</li>
+                            <li>Loans and advances (exceeding two months' basic pay and ₹1 lakh in other items) taken from banks, companies, financial institutions, Central/State Government and from individuals should be included</li>
+                        </ul>
+                    </div>
+
+                    <h4 style="margin-top: 1.5rem;">Exemption:</h4>
+                    <p>Competent Authority can exempt from filing information of any asset, if value of such Asset does not exceed four months' basic pay of public servant or ₹2 lakhs, whichever is higher.</p>
+
+                    <h4 style="margin-top: 1.5rem;">Submission Details:</h4>
+                    <ul class="rule-list">
+                        <li><strong>First return:</strong> All Central Government servants (Group 'A', 'B', 'C' and erstwhile Group 'D') should file as on 1-8-2014 and 31-3-2015, or before 31st December, 2016</li>
+                        <li><strong>Annual Return:</strong> As on 31st March every year should be submitted on or before 31st July of that year</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Tab switching
+        const tabs = document.querySelectorAll('.tab');
+        const contentAreas = document.querySelectorAll('.content-area');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetTab = tab.dataset.tab;
+                
+                // Remove active class from all tabs and content areas
+                tabs.forEach(t => t.classList.remove('active'));
+                contentAreas.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(targetTab).classList.add('active');
+                
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Search functionality
+        const searchBox = document.getElementById('searchBox');
+        let searchTimeout;
+
+        searchBox.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const searchTerm = e.target.value.toLowerCase();
+                
+                if (searchTerm.length < 2) {
+                    // Clear highlights
+                    document.querySelectorAll('.search-highlight').forEach(el => {
+                        el.outerHTML = el.textContent;
+                    });
+                    return;
+                }
+
+                // Search through all cards
+                const cards = document.querySelectorAll('.card');
+                let foundCount = 0;
+
+                cards.forEach(card => {
+                    const text = card.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        card.style.display = 'block';
+                        foundCount++;
+                        
+                        // Highlight search term
+                        highlightText(card, searchTerm);
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                if (foundCount === 0) {
+                    // Show message if no results
+                    console.log('No results found');
+                }
+            }, 300);
+        });
+
+        function highlightText(element, searchTerm) {
+            // Remove previous highlights
+            element.querySelectorAll('.search-highlight').forEach(el => {
+                el.outerHTML = el.textContent;
+            });
+
+            // Add new highlights
+            const walker = document.createTreeWalker(
+                element,
+                NodeFilter.SHOW_TEXT,
+                null,
+                false
+            );
+
+            const nodesToReplace = [];
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                if (node.textContent.toLowerCase().includes(searchTerm)) {
+                    nodesToReplace.push(node);
+                }
+            }
+
+            nodesToReplace.forEach(node => {
+                const text = node.textContent;
+                const regex = new RegExp(`(${searchTerm})`, 'gi');
+                const html = text.replace(regex, '<mark class="search-highlight" style="background: yellow; padding: 2px;">$1</mark>');
+                const span = document.createElement('span');
+                span.innerHTML = html;
+                node.parentNode.replaceChild(span, node);
+            });
+        }
+
+        // Expand/collapse functionality
+        function toggleExpand(id) {
+            const content = document.getElementById(id);
+            const button = event.target;
+            
+            if (content.classList.contains('show')) {
+                content.classList.remove('show');
+                button.textContent = button.textContent.replace('↑', '↓');
+            } else {
+                content.classList.add('show');
+                button.textContent = button.textContent.replace('↓', '↑');
+            }
+        }
+
+        // Add smooth scrolling to all links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
